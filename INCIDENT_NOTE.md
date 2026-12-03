@@ -41,10 +41,10 @@ Copy the block below once for every fault you fixed.
 
 ### Fault 5
 
-- **Symptom:** what someone saw, and which message it explains.
-- **Root cause:** the file and function, and why the code gave the wrong result.
-- **Fix:** what you changed.
-- **Prevention:** a test, a check or a habit that would catch this next time.
+- **Symptom:** The unreturned column was 0 on every row of the report, which cannot be right for a rental business over three months. 
+- **Root cause:** transform.py, clean_payments function. The return_date column can be null without that row being invalid, because stores often have not received their DVDs back at the time the data is recorded. The old dropna() had no subset, so it removed those rows, which means we were removing revenue the store had already taken from the customer. Those rows being gone also made the unreturned boolean on the next line always False, which is why the column was all zeros.
+- **Fix:** Changed dropna() to dropna(subset=["payment_id", "amount", "payment_date", "store_id"]), so we drop on everything except return_date.
+- **Prevention:** Never call dropna() without a subset, clearly state which columns are required for a row to be deemed valid. 
 
 ### Fault 6
 

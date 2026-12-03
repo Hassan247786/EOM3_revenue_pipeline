@@ -6,7 +6,14 @@ import pandas as pd
 
 def clean_payments(payments: pd.DataFrame) -> pd.DataFrame:
     """Remove incomplete and repeated rows, then add the month and an unreturned flag."""
-    payments = payments.dropna()
+    # the unreturned column CAN be NULL without that row being invalid, because
+    # many rental stores simply dont recieve their DVD's back at the time the data is recorded
+    # dropna() means we are removing revenue data, as the store still received revenue 
+    # payment from customer) even if that DVD has not come back yet.
+    # We can do dropna() on everything EXCEPT this return_date column
+    # as this CAN be NULL while also keeping the row valid.
+    payments = payments.dropna(subset=["payment_id", 
+                                       "amount", "payment_date", "store_id"]) 
     payments = payments.drop_duplicates(subset="payment_id")
     return payments.assign(
         month=payments["payment_date"].dt.to_period("M").dt.to_timestamp(),
