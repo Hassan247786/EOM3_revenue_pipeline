@@ -34,10 +34,10 @@ Copy the block below once for every fault you fixed.
 
 ### Fault 4
 
-- **Symptom:** what someone saw, and which message it explains.
-- **Root cause:** the file and function, and why the code gave the wrong result.
-- **Fix:** what you changed.
-- **Prevention:** a test, a check or a habit that would catch this next time.
+- **Symptom:** April reported to have £3000 shorter than tills. Apirl also looked lower than March in the report, even though April had more payments in the source.
+- **Root cause:** extract.py, PAYMENTS_SQL and the extract_payments function. The filter said payment_date <= :end, but payment_date is a timestamp and REPORT_END is the date 2007-04-30, which means the start of midnight on that day. We want that whole day as well, sbutevery payment taken after midnight on 30 April was left out. 
+- **Fix:** In PAYMENTS_SQL, changed <= :end to < CAST(:end AS date) + 1. We CAST because :end is text, and adding 1 to a date means one day later. In the Python branch, used pd.Timedelta(days=1) to add a single day to the end date and compared with < which forces to the next day rather than <=. 
+- **Prevention:** As a very quick prevention idea, write date ranges as half open, i.e. >= start and < the day after end. 
 
 ### Fault 5
 
