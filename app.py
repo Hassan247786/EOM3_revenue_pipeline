@@ -5,12 +5,14 @@ From this folder, in the JupyterLab terminal:  streamlit run app.py
 import pandas as pd
 import streamlit as st
 
-from pipeline.settings import ROOT
+from pipeline.db import get_engine
+from pipeline.settings import SCHEMA, TABLE  #  read from the final loaded table so that the dashboard is up-to-date
 
 st.set_page_config(page_title="Store revenue", layout="wide")
 st.title("Store revenue against target")
 
-report = pd.read_csv(ROOT / "data" / "snapshot" / "store_monthly_revenue.csv", parse_dates=["month"])
+# .read_sql_table() takes the schema as an arg, no need for string
+report = pd.read_sql_table(TABLE, get_engine(), schema=SCHEMA, parse_dates=["month"])
 
 store = st.selectbox("Store", sorted(report["store_id"].unique()))
 store_report = report[report["store_id"] == store].sort_values("month")

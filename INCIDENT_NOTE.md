@@ -9,7 +9,7 @@ In two or three sentences: what was wrong with the report, and what state is it 
 
 ## Faults found
 
-Copy the block below once for every fault you fixed.
+A note: I used postgres to verify changes in data, faults, fixes etc. I have attached this script separately as a txt to the repo. 
 
 ### Fault 1
 
@@ -48,10 +48,12 @@ Copy the block below once for every fault you fixed.
 
 ### Fault 6
 
-- **Symptom:** what someone saw, and which message it explains.
-- **Root cause:** the file and function, and why the code gave the wrong result.
-- **Fix:** what you changed.
-- **Prevention:** a test, a check or a habit that would catch this next time.
+- **Symptom:** The manager's dashbaord was not matching the loaded table because it wasn't reading from it, because of the line: 
+pd.read_csv(ROOT / "data" / "snapshot" / "store_monthly_revenue.csv")
+The above simply reads another file, there is no postgres table read here, thus the connection to the dashboard was wrong to begin with
+- **Root cause:** app.py. It read the report from a static CSV snapshot under data/snapshot/. 
+- **Fix:** Changed app.py to read the loaded table with pd.read_sql_table(TABLE, get_engine(), schema=SCHEMA), using the same settings the pipeline uses.
+- **Prevention:** The dashboard should read from the same table the pipeline writes to, so that the two are agreeing and show the same data/results.
 
 ### Fault 7
 
