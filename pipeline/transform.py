@@ -25,6 +25,12 @@ def summarise_by_store_month(payments: pd.DataFrame) -> pd.DataFrame:
 
 def clean_targets(targets: pd.DataFrame) -> pd.DataFrame:
     """Turn finance's file into store_id, month and target_gbp."""
+    # sort the values in order of the date submitted descending, 
+    # the latest submission will be at the top, 
+    # and drop_duplicates will then keep this first value, 
+    # thus removing the 'old' store-month submission
+    targets = targets.sort_values("submitted", ascending=False)
+
     # Finance types the store in several ways: "Store 1", "store 2", "STORE-02"
     store_id = targets["store"].str.extract(r"[Ss][Tt][Oo][Rr][Ee][\s\-]*0*([0-9]+)")[0]
     # the dates are written to be in english format, i.e d/m/y, 
@@ -36,7 +42,7 @@ def clean_targets(targets: pd.DataFrame) -> pd.DataFrame:
         "store_id": pd.to_numeric(store_id).astype("Int64"),
         "month": month_start.dt.to_period("M").dt.to_timestamp(),
         "target_gbp": targets["target_gbp"],
-    })
+    }).drop_duplicates(subset=['store_id', 'month'])
 
 
 def add_targets(summary: pd.DataFrame, targets: pd.DataFrame) -> pd.DataFrame:

@@ -27,10 +27,10 @@ Copy the block below once for every fault you fixed.
 
 ### Fault 3
 
-- **Symptom:** what someone saw, and which message it explains.
-- **Root cause:** the file and function, and why the code gave the wrong result.
-- **Fix:** what you changed.
-- **Prevention:** a test, a check or a habit that would catch this next time.
+- **Symptom:** Once the targets started joining, the report came back with 7 rows rather than the 6 we expected. With 2 stores and 3 months, the store-month composite key should only ever give us 6 rows. Store 2 for April appeared twice with two different targets, so its revenue was counted twice in any total taken from the report. The composite key needs to be unique because the brief specifies that the grain is store-month (so this should be a unique index).
+- **Root cause:** transform.py, clean_targets function. Finance sent two targets for store 2 in April, the second being a resubmission that replaced the first. The function reads in the submitted column from the file but then never uses it, so it has no rule for choosing between the two rows. Both rows therefore make it into the cleaned targets table, which means that the composite key of store_id and month is no longer unique. 
+- **Fix:** In clean_targets, I sorted the targets by submitted in descending order so the newest submission comes first, then added .drop_duplicates(subset=["store_id", "month"]) so only the latest target for each store and month is kept in the loaded table. Store 2's April target is now the resubmitted figure rather than the original. I checked the resulting table in postgres as well, which had only 6 rows - exactly what we need.
+- **Prevention:** Before joining, check that store_id and month are unique in the targets table.
 
 ### Fault 4
 
