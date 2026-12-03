@@ -20,10 +20,10 @@ Copy the block below once for every fault you fixed.
 
 ### Fault 2
 
-- **Symptom:** what someone saw, and which message it explains.
-- **Root cause:** the file and function, and why the code gave the wrong result.
-- **Fix:** what you changed.
-- **Prevention:** a test, a check or a habit that would catch this next time.
+- **Symptom:** According to the message, someone observed that targets for stores 1 and 2 were sent for the listed months (Feb, March, April) but the resulting report in the table shows NULL values in target_gbp. 
+- **Root cause:** transform.py, clean_targets function. Clearly, if we are getting incorrect target numbers then it must be a fault within this function. The old regex is written such that it wants a capital S, exactly one space and exactly one digit. Therefore, for a store name like 'STORE-02', it will fail to correctly parse. Another factor which caused the wrong result - the old code said pd.to_datetime(targets["month_start"]) without specifying the format to read the date in. By default, pandas reads the date as an american date, but we want a british date format (i.e. d/m/y NOT m/d/y), so we fix that in the code too. Every date in the file is a month start, which is why the code runs fine but it does give the wrong month for three months so the join right after does not correctly work. 
+- **Fix:** n clean_targets, replaced the store regex with r"[Ss][Tt][Oo][Rr][Ee][\s\-]*0*([0-9]+)" so it matches any case, a space or hyphen, and more than one digit. Added format="%d/%m/%Y" to pd.to_datetime so that the dates are read day first. 
+- **Prevention:** After joining, check that no row has an empty or NULL target_gbp.
 
 ### Fault 3
 

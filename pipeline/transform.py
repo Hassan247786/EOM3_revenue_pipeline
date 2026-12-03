@@ -25,8 +25,13 @@ def summarise_by_store_month(payments: pd.DataFrame) -> pd.DataFrame:
 
 def clean_targets(targets: pd.DataFrame) -> pd.DataFrame:
     """Turn finance's file into store_id, month and target_gbp."""
-    store_id = targets["store"].str.extract(r"Store (\d)")[0]
-    month_start = pd.to_datetime(targets["month_start"])
+    # Finance types the store in several ways: "Store 1", "store 2", "STORE-02"
+    store_id = targets["store"].str.extract(r"[Ss][Tt][Oo][Rr][Ee][\s\-]*0*([0-9]+)")[0]
+    # the dates are written to be in english format, i.e d/m/y, 
+    # but pandas by default INTERPRETS dates in american format, 
+    # i.e. m/d/y, so in the current state, each date is m/d/y, 
+    # so we specify the format to fix this
+    month_start = pd.to_datetime(targets["month_start"], format="%d/%m/%Y")    
     return pd.DataFrame({
         "store_id": pd.to_numeric(store_id).astype("Int64"),
         "month": month_start.dt.to_period("M").dt.to_timestamp(),
